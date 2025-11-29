@@ -29,9 +29,9 @@ awslocal sqs create-queue --queue-name sample-queue
 awslocal sqs create-queue --queue-name notifications-queue
 
 awslocal sqs create-queue --queue-name orders-queue
-awslocal sns subscribe --topic-arn arn:aws:sns:us-east-1:000000000000:orders-queue \
-  --protocol sqs \
-  --notification-endpoint arn:aws:sqs:us-east-1:000000000000:create-order-topic
+awslocal sns subscribe --topic-arn arn:aws:sns:us-east-1:000000000000:create-order-topic \
+    --protocol sqs \
+    --notification-endpoint arn:aws:sqs:us-east-1:000000000000:orders-queue
 
 # Send sample messages to SQS
 echo "💌 Sending sample messages to SQS..."
@@ -42,6 +42,13 @@ awslocal sqs send-message \
 awslocal sqs send-message \
   --queue-url "$LOCALSTACK_ENDPOINT/000000000000/orders-queue" \
   --message-body '{"orderId": "12345", "amount": 99.99, "customerId": "user-456"}'
+
+# Send sample messages to SNS topic
+awslocal sns publish --topic-arn arn:aws:sns:us-east-1:000000000000:create-order-topic \
+    --message '{"orderId": "12346", "amount": 13.31, "customerId": "user-123"}'
+
+awslocal sns publish --topic-arn arn:aws:sns:us-east-1:000000000000:create-order-topic \
+    --message '{"orderId": "23456", "amount": 199.09, "customerId": "user-789"}'
 
 # Create DynamoDB tables
 echo "🗃️ Creating DynamoDB tables..."
